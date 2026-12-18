@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+/* ── Design tokens (from the Claratech "dark glow" design) ───────────── */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-ink: #0d1117;
+  --color-mist: #f3f5f9;
+  --color-night: #070b16;
+  --color-navy: #121b36;
+  --color-royal: #1a3fbf;
+  --color-brand: #2f6bff;
+  --color-brand-2: #4d8dff;
+  --color-brand-3: #5b95ff;
+  --color-brand-4: #9cc2ff;
+  --color-ice: #e6eeff;
+  --color-ice-deep: #bfd5ff;
+  --color-muted: #5a6275;
+  --color-body: #3a4256;
+  --color-dim: #aeb8cf;
+  --color-haze: #c9d2e6;
+  --color-frost: #dce5ff;
+  --color-line: #e3e7ef;
+  --color-line-2: #dce1ea;
+  --color-faint: #7e89a6;
+  --color-field: #f7f8fb;
+}
+
+/* Fluid spacing unit: 1px on large screens (>=1440x960), shrinking on
+   shorter laptop screens and narrow phones, never below 0.55px. */
+:root {
+  --u: clamp(0.55px, min(0.0694vw, 0.104vh), 1px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-brand);
+  }
+}
+
+@layer components {
+  /* Anton display type */
+  .ant {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.2px;
+  }
+  /* Space Mono eyebrow / label */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+  }
+  /* Blue gradient text */
+  .gt {
+    background: linear-gradient(90deg, #2f6bff 0%, #5b95ff 55%, #9cc2ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Skewed slash before eyebrows */
+  .sl {
+    display: inline-block;
+    width: 5px;
+    height: 16px;
+    background: linear-gradient(#5b95ff, #2f6bff);
+    transform: skewX(-22deg);
+    margin-right: 10px;
+    vertical-align: -3px;
+    border-radius: 2px;
+  }
+  /* Floating glass "sticker" tiles */
+  .stk {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(18, 27, 54, 0.85);
+    border: 1px solid rgba(156, 194, 255, 0.35);
+  }
+  .wrap {
+    max-width: 1160px;
+    margin-inline: auto;
+    padding-inline: 32px;
+    box-sizing: border-box;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  /* Glowing planet horizon */
+  .hz {
+    position: absolute;
+    left: -20%;
+    width: 140%;
+    height: 700px;
+    border-radius: 50%;
+    border-top: 2px solid rgba(156, 194, 255, 0.85);
+    box-shadow:
+      0 -24px 90px rgba(47, 107, 255, 0.55),
+      inset 0 30px 80px rgba(47, 107, 255, 0.35);
+    background: #060a14;
+    pointer-events: none;
+  }
+  /* Dark glow card */
+  .dk {
+    background:
+      radial-gradient(120% 90% at 85% 110%, rgba(47, 107, 255, 0.55) 0%, rgba(47, 107, 255, 0) 55%),
+      linear-gradient(160deg, #121b36 0%, #070b16 100%);
+    color: #fff;
+  }
+  /* White card */
+  .wc {
+    background: #fff;
+    border: 1px solid #e3e7ef;
+    box-shadow: 0 10px 30px rgba(13, 17, 23, 0.05);
+  }
+
+  /* Seamless looping background video (see components/LoopVideo.tsx).
+     The 1.5s transition must equal FADE in LoopVideo.tsx. */
+  .loop-vid {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    z-index: 0;
+    transition: opacity 1.5s linear;
+  }
+  .loop-vid.active {
+    opacity: 1;
+    z-index: 2;
+  }
+  .loop-vid.under {
+    z-index: 1;
+  }
+
+  /* Section backgrounds */
+  .bg-hero {
+    background:
+      radial-gradient(70% 70% at 78% 30%, rgba(47, 107, 255, 0.35) 0%, rgba(47, 107, 255, 0) 60%),
+      #070b16;
+  }
+  .bg-band {
+    background:
+      radial-gradient(60% 80% at 50% 0%, rgba(47, 107, 255, 0.3), rgba(47, 107, 255, 0) 70%),
+      #070b16;
+  }
+  .bg-band-right {
+    background:
+      radial-gradient(50% 70% at 85% 10%, rgba(47, 107, 255, 0.3), rgba(47, 107, 255, 0) 70%),
+      #070b16;
+  }
+  .bg-foot {
+    background:
+      radial-gradient(60% 60% at 50% 0%, rgba(47, 107, 255, 0.28), rgba(47, 107, 255, 0) 70%),
+      #070b16;
+  }
+  .panel-dark {
+    background:
+      radial-gradient(90% 90% at 80% 100%, rgba(47, 107, 255, 0.55), rgba(47, 107, 255, 0) 60%),
+      linear-gradient(160deg, #121b36, #070b16);
+  }
+  .grad-ice {
+    background: linear-gradient(150deg, #e6eeff, #bfd5ff);
+  }
+  .grad-royal {
+    background: linear-gradient(120deg, #1a3fbf 0%, #2f6bff 60%, #5b95ff 100%);
+    color: #fff;
+  }
+  .btn-grad {
+    background: linear-gradient(90deg, #2f6bff, #4d8dff);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(47, 107, 255, 0.35);
+  }
+
+  /* Tags & chips */
+  .tag-dark {
+    border: 1px solid rgba(156, 194, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: #dce5ff;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+  .tag-light {
+    border: 1px solid #e3e7ef;
+    background: #f3f5f9;
+    color: #0d1117;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+  .chip-dark {
+    color: #dce5ff;
+    border: 1px solid rgba(156, 194, 255, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 999px;
+    padding: 9px 14px;
+  }
+
+  /* Headline scales */
+  .h-hero {
+    font-size: 44px;
+    line-height: 1.02;
+  }
+  .h-section {
+    font-size: 38px;
+    line-height: 1.05;
+  }
+  .h-band {
+    font-size: 40px;
+    line-height: 1.05;
+  }
+  @media (min-width: 640px) {
+    .h-hero {
+      font-size: clamp(52px, min(6.2vw, 10vh), 96px);
+    }
+    .h-section {
+      font-size: clamp(44px, min(5vw, 8.6vh), 72px);
+    }
+    .h-band {
+      font-size: clamp(44px, min(5vw, 9vh), 76px);
+    }
+  }
+  @media (max-width: 639px) {
+    .wrap {
+      padding-inline: 20px;
+    }
+  }
+}
