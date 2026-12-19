@@ -142,7 +142,7 @@
   }
 
   /* Seamless looping background video (see components/LoopVideo.tsx).
-     The 1.5s transition must equal FADE in LoopVideo.tsx. */
+     The 0.25s transition must equal FADE in LoopVideo.tsx. */
   .loop-vid {
     position: absolute;
     inset: 0;
@@ -151,7 +151,7 @@
     object-fit: cover;
     opacity: 0;
     z-index: 0;
-    transition: opacity 1.5s linear;
+    transition: opacity 0.25s linear;
   }
   .loop-vid.active {
     opacity: 1;
@@ -159,6 +159,154 @@
   }
   .loop-vid.under {
     z-index: 1;
+  }
+
+  /* Hero intro (see components/Typewriter.tsx): the headline types out, then .pop items
+     appear in the order given by --o. Nav and backgrounds never animate. */
+  .ch {
+    animation: type-in 1ms step-end calc(var(--type-start) + var(--i) * var(--type-step)) backwards;
+  }
+  /* Typing caret: shown after each letter for one step. Takes no net width. */
+  .ch::after {
+    content: '';
+    padding-left: 0.06em;
+    margin-right: -0.06em;
+    background: linear-gradient(#9cc2ff, #9cc2ff) center / 100% 0.84em no-repeat;
+    opacity: 0;
+    animation: caret var(--type-step) step-end calc(var(--type-start) + var(--i) * var(--type-step));
+  }
+  .ch-last::after {
+    animation: caret-blink 0.5s step-end var(--type-end) 3;
+  }
+  /* Gradient text is painted by the parent, so keep it repainting while letters appear. */
+  .gt-typing {
+    animation: gt-repaint calc(var(--type-end) + 0.2s) linear;
+  }
+  .pop,
+  .pop-kids > * {
+    animation: pop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--type-end) + 0.1s + var(--o, 0) * 0.12s) backwards;
+  }
+  .pop-kids > :nth-child(1) { --o: 3; }
+  .pop-kids > :nth-child(2) { --o: 3.6; }
+  .pop-kids > :nth-child(3) { --o: 4.2; }
+  .pop-kids > :nth-child(4) { --o: 4.8; }
+  .pop-kids > :nth-child(5) { --o: 5.4; }
+  .pop-kids > :nth-child(n + 6) { --o: 6; }
+  /* Scroll-triggered headline: hold the typing until useReveal starts it */
+  [data-state='wait'] .ch,
+  [data-state='wait'] .gt-typing,
+  [data-state='wait'] .ch::after {
+    animation: none;
+  }
+  @keyframes type-in {
+    from { visibility: hidden; }
+  }
+  @keyframes caret {
+    from, to { opacity: 1; }
+  }
+  @keyframes caret-blink {
+    0% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes gt-repaint {
+    to { background-position: 0.5px 0; }
+  }
+  /* Uses `scale`, not `transform`, so tilted tiles keep their rotation. */
+  @keyframes pop-in {
+    0% { opacity: 0; scale: 0.8; }
+    55% { opacity: 1; scale: 1.04; }
+    100% { opacity: 1; scale: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ch,
+    .ch::after,
+    .gt-typing,
+    .pop,
+    .pop-kids > * {
+      animation: none;
+    }
+  }
+
+  /* Scroll-in animations (see lib/useReveal.ts) */
+  [data-state='wait'] {
+    opacity: 0;
+  }
+  [data-state='in'][data-reveal='pop'] {
+    animation: pop-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  [data-state='in'][data-reveal='grow'] {
+    animation: grow-in 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  [data-state='in'][data-reveal='fade'] {
+    animation: fade-in 0.6s ease-out backwards;
+  }
+  /* Slides out from behind the card before it: to the right when side by side, downwards when
+     stacked (below 924px, where the two columns wrap). --n is the position, from 0. */
+  [data-state='in'][data-reveal='slide'] {
+    --from: calc(-100% - 20px) 0;
+    z-index: calc(4 - var(--n)); /* earlier cards on top; the big card is z-5 */
+    animation: slide-out 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @media (max-width: 923px) {
+    [data-state='in'][data-reveal='slide'] {
+      --from: 0 calc((var(--n) + 1) * (-100% - 20px));
+    }
+  }
+  /* Drops out from behind the card above. --row is the card's row in the grid at each width
+     (three, two, then one column), so every card starts hidden behind that same card. */
+  .drop-area {
+    clip-path: inset(-40px -60px -60px -60px); /* hides cards that are taller than the one above */
+  }
+  [data-state='in'][data-reveal='drop'] {
+    --row: 0;
+    --from: 0 calc((var(--row) + 1) * (-100% - 16px));
+    z-index: calc(4 - var(--n));
+    animation: slide-out 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @media (max-width: 995px) {
+    [data-state='in'][data-reveal='drop']:nth-child(3) { --row: 1; }
+  }
+  @media (max-width: 679px) {
+    [data-state='in'][data-reveal='drop'] { --row: var(--n); }
+    [data-state='in'][data-reveal='drop']:nth-child(3) { --row: 2; }
+  }
+  @keyframes slide-out {
+    0% { opacity: 0; translate: var(--from); }
+    1% { opacity: 1; }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  [data-state='in'][data-reveal='wipe-down'] {
+    animation: wipe-down 0.6s ease-out backwards;
+  }
+  /* For pill-shaped buttons: the rounded end travels from left to right */
+  [data-state='in'][data-reveal='wipe-right'] {
+    animation: wipe-right 0.8s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes wipe-down {
+    from { clip-path: inset(0 -10px 100% -10px); }
+    to { clip-path: inset(0 -10px -10px -10px); }
+  }
+  @keyframes wipe-right {
+    0% { clip-path: inset(0 100% 0 0 round 999px); }
+    90% { clip-path: inset(0 0 0 0 round 999px); }
+    100% { clip-path: inset(-40px -40px -40px -40px round 999px); }
+  }
+  /* Grows out of the element above it. Set --rise to the distance up to that element's middle. */
+  [data-state='in'][data-reveal='emerge'] {
+    animation: emerge 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes emerge {
+    0% { opacity: 0; scale: 0; translate: 0 var(--rise); }
+    20% { opacity: 1; }
+    100% { opacity: 1; scale: 1; translate: 0 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes grow-in {
+    0% { opacity: 0; scale: 0; }
+    35% { opacity: 1; }
+    100% { opacity: 1; scale: 1; }
   }
 
   /* Section backgrounds */

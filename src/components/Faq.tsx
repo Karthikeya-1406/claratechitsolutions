@@ -3,7 +3,14 @@ import { useId, useState } from 'react'
 export type FaqItem = { q: string; a: string }
 
 /** Accordion styled like the design: first item open, gradient "−" when open. */
-export function Faq({ items }: { items: FaqItem[] }) {
+export function Faq({
+  items,
+  revealAfter,
+}: {
+  items: FaqItem[]
+  /** Inside a `useReveal` section: unfold the items one by one, starting after this many ms. */
+  revealAfter?: number
+}) {
   const [open, setOpen] = useState<number | null>(0)
   const baseId = useId()
 
@@ -13,7 +20,12 @@ export function Faq({ items }: { items: FaqItem[] }) {
         const isOpen = open === i
         const panelId = `${baseId}-panel-${i}`
         return (
-          <div key={item.q} className="border-b border-line-2 py-[22px]">
+          <div
+            key={item.q}
+            data-reveal={revealAfter === undefined ? undefined : 'wipe-down'}
+            data-delay={revealAfter === undefined ? undefined : revealAfter + i * 130}
+            className="border-b border-line-2 py-[22px]"
+          >
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : i)}

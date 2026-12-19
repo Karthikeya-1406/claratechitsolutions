@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Navbar } from './Navbar'
+import { Typewriter, introTiming, type TypeLine } from './Typewriter'
 import { CONTACT } from '../data/contact'
 
 /** Mono eyebrow label with the skewed blue slash. */
@@ -40,7 +41,7 @@ export function SectionTitle({
 /** Pill badge with glowing dot that sits above every hero headline. */
 export function HeroBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="mono inline-flex items-center gap-2 rounded-full border border-[rgba(156,194,255,.25)] bg-white/[.06] px-4 py-2 text-haze">
+    <span className="pop mono inline-flex items-center gap-2 rounded-full border border-[rgba(156,194,255,.25)] bg-white/[.06] px-4 py-2 text-haze">
       <span className="size-[7px] shrink-0 rounded-full bg-brand-3 shadow-[0_0_10px_#5B95FF]" />
       {children}
     </span>
@@ -71,6 +72,7 @@ export function PageHero({
   compact?: boolean
   children?: ReactNode
 }) {
+  const lines: TypeLine[] = [{ text: line1 }, ...(line2 ? [{ text: line2, gradient: true }] : [])]
   return (
     <section className="bg-hero relative overflow-hidden pb-[calc(170*var(--u))] text-white">
       <svg
@@ -93,19 +95,12 @@ export function PageHero({
       </svg>
       <div className="hz" style={horizonTop ? { top: horizonTop } : { bottom: 'calc(125 * var(--u) - 700px)' }} />
       <Navbar />
-      <div className="wrap relative z-[2] pt-[calc(90*var(--u))]">
+      {/* Keyed by headline, so the intro replays when moving between two pages that share a layout */}
+      <div key={line1 + line2} className="wrap relative z-[2] pt-[calc(90*var(--u))]" style={introTiming(lines)}>
         <HeroBadge>{badge}</HeroBadge>
-        <h1 className={`ant mt-9 max-w-[900px] ${compact ? 'h-section' : 'h-hero'}`}>
-          <span className="text-white">{line1}</span>
-          {line2 && (
-            <>
-              <br />
-              <span className="gt">{line2}</span>
-            </>
-          )}
-        </h1>
-        <p className="mt-7 max-w-[560px] text-lg leading-[1.6] text-dim">{intro}</p>
-        {children && <div className="mt-[34px] flex flex-wrap gap-2.5">{children}</div>}
+        <Typewriter lines={lines} className={`ant mt-9 max-w-[900px] ${compact ? 'h-section' : 'h-hero'}`} />
+        <p className="pop [--o:1] mt-7 max-w-[560px] text-lg leading-[1.6] text-dim">{intro}</p>
+        {children && <div className="pop-kids mt-[34px] flex flex-wrap gap-2.5">{children}</div>}
       </div>
     </section>
   )
