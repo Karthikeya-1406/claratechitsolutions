@@ -7,6 +7,7 @@ import { SocialLinks } from '../components/SocialLinks'
 import { Step } from '../components/Step'
 import { CONTACT } from '../data/contact'
 import { trackLead } from '../lib/analytics'
+import { sendEnquiry } from '../lib/sendEnquiry'
 import { useReveal } from '../lib/useReveal'
 import { CONTACT_FAQS } from '../data/faqs'
 
@@ -25,10 +26,13 @@ const label = 'mono block text-[10px] text-muted'
 
 type FormState = { name: string; email: string; phone: string; service: string; details: string }
 const EMPTY: FormState = { name: '', email: '', phone: '', service: '', details: '' }
+type Status = 'idle' | 'sending' | 'sent' | 'error'
 
 export default function Contact() {
   const [form, setForm] = useState<FormState>(EMPTY)
-  const [sent, setSent] = useState(false)
+  const [status, setStatus] = useState<Status>('idle')
+  // Hidden field that only bots fill in
+  const [trap, setTrap] = useState('')
   const reachRef = useReveal<HTMLElement>()
   // Starts at the second small card: on phones these sit above the form, and must not stay blank for long.
   const cardsRef = useReveal<HTMLDivElement>('[data-reveal="deal"]:nth-child(2)')
@@ -40,12 +44,23 @@ export default function Contact() {
 
   const set = (k: keyof FormState) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    // TODO: connect to your backend / email service (e.g. an API route, Formspree, EmailJS).
-    trackLead('form')
-    setSent(true)
-    setForm(EMPTY)
+    if (status === 'sending') return
+    if (trap) {
+      setStatus('sent')
+      return
+    }
+    setStatus('sending')
+    try {
+      await sendEnquiry(form)
+      trackLead('form')
+      setStatus('sent')
+      setForm(EMPTY)
+    } catch (err) {
+      console.error(err)
+      setStatus('error')
+    }
   }
 
   return (
@@ -137,15 +152,32 @@ export default function Contact() {
                     />
                   </label>
                 </div>
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  value={trap}
+                  onChange={(e) => setTrap(e.target.value)}
+                  className="absolute left-[-9999px] size-px opacity-0"
+                />
                 <button
                   data-reveal="wipe-right"
                   data-delay="300"
                   type="submit"
-                  className="btn-grad mt-6 inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 px-7 py-4 font-sans text-base font-semibold shadow-[0_12px_28px_rgba(47,107,255,.4)] transition hover:brightness-110"
+                  disabled={status === 'sending'}
+                  className="btn-grad mt-6 inline-flex cursor-pointer disabled:cursor-wait disabled:opacity-70 items-center gap-2.5 rounded-full border-0 px-7 py-4 font-sans text-base font-semibold shadow-[0_12px_28px_rgba(47,107,255,.4)] transition hover:brightness-110"
                 >
-                  Submit Enquiry →
+                  {status === 'sending' ? 'Sending…' : 'Submit Enquiry →'}
                 </button>
-                {sent ? (
+                {status === 'error' ? (
+                  <p key="error" role="alert" className="mt-3.5 text-sm font-semibold text-[#d93636]">
+                    Sorry, your message didn’t go through. Please try again, or email us at{' '}
+                    <a href={`mailto:${CONTACT.email}`} className="underline">{CONTACT.email}</a> or{' '}
+                    <a href={CONTACT.whatsappEnquiry} target="_blank" rel="noreferrer" className="underline">message us on WhatsApp</a>.
+                  </p>
+                ) : status === 'sent' ? (
                   // Separate keys: the message must be a new element, so it can't inherit the note's "not revealed yet" state.
                   <p key="sent" role="status" className="mt-3.5 text-sm font-semibold text-brand">
                     Thanks — your enquiry is in. We’ll get back to you within 24 hours.
