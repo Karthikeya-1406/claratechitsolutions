@@ -97,9 +97,10 @@ const organization = {
   email: CONTACT.email,
   address: {
     '@type': 'PostalAddress',
+    streetAddress: '102, First Floor, PSR Prime Towers, DLF Rd, DLF Cyber City, Indira Nagar, Gachibowli',
     addressLocality: 'Hyderabad',
     addressRegion: 'Telangana',
-    postalCode: '500100',
+    postalCode: '500032',
     addressCountry: 'IN',
   },
   areaServed: ['IN', 'US', 'GB', 'AE'].map((c) => ({ '@type': 'Country', name: c })),

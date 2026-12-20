@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Logo } from './Navbar'
 import { Eyebrow } from './Section'
+import { SocialLinks } from './SocialLinks'
 import { useReveal } from '../lib/useReveal'
 import { CONTACT } from '../data/contact'
 import { INDUSTRY_LANDINGS, SERVICE_LANDINGS, landingPath } from '../data/landing'
@@ -115,7 +116,7 @@ export function SiteFooter() {
             <span className="text-haze">{CONTACT.address}</span>
             <a href={CONTACT.phoneHref} className="text-haze hover:text-white">{CONTACT.phone}</a>
             <a href={`mailto:${CONTACT.email}`} className="break-words text-haze hover:text-white">{CONTACT.email}</a>
-            <span className="text-haze">LinkedIn · Instagram · X · Facebook</span>
+            <SocialLinks className="mt-1 text-haze" />
           </div>
         </div>
         <div className="mt-10 border-t border-[rgba(156,194,255,.25)] pt-10">

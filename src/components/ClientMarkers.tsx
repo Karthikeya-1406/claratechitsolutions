@@ -101,13 +101,14 @@ export function ClientMarkers({
   const [last, setLast] = useState<string | null>(null)
 
   const small = size.w < 640
-  const card = small ? { w: 148, h: 136 } : { w: 188, h: 172 }
   const { placed, fixed } = useMemo(() => {
     const list = clients.filter((c): c is Client & { at: [number, number] } => c.at !== null)
     const square = small ? { w: 27, h: 27 } : { w: 46, h: 46 }
     const wide = small ? { w: 44, h: 22 } : { w: 76, h: 38 }
     const anchors = list.map((c) => ({ ...toScreen(c.at), ...(c.wide ? wide : square) }))
     const fixed = keepClear.map((p) => ({ ...p, w: small ? 14 : 24, h: small ? 14 : 24 }))
+    // The "World view" button in the top right corner
+    fixed.push({ x: size.w - 76, y: 34, w: 124, h: 40 })
     const boxes = spread(anchors, fixed, small ? 3 : 6, size)
     return { placed: list.map((client, i) => ({ client, anchor: anchors[i], box: boxes[i] })), fixed }
     // The zoom is fixed for a country, so only the frame's size changes the layout
@@ -137,6 +138,9 @@ export function ClientMarkers({
   }, [active])
 
   const shown = placed.find((p) => p.client.id === last)
+  // Taller when there is a website button or a line about the work
+  const extra = shown && (shown.client.site || shown.client.work) ? (small ? 32 : 40) : 0
+  const card = small ? { w: 148, h: 136 + extra } : { w: 188, h: 172 + extra }
   const spot = shown && placeCard(shown.box, [...placed.filter((p) => p !== shown).map((p) => p.box), ...fixed], card, size)
 
   return (
@@ -167,7 +171,7 @@ export function ClientMarkers({
       {shown && spot && (
         <div
           key={shown.client.id}
-          aria-hidden={!active}
+          inert={!active}
           className={`wm-card ${active ? 'open' : ''} absolute flex flex-col items-center justify-center rounded-2xl border border-[rgba(156,194,255,.35)] bg-night/85 px-3 text-center shadow-[0_0_30px_rgba(47,107,255,.35)] backdrop-blur-md`}
           style={
             {
@@ -185,6 +189,22 @@ export function ClientMarkers({
           <span className={`mt-1 text-brand-4 ${small ? 'text-[11px]' : 'text-xs'}`}>
             {shown.client.city}, {country}
           </span>
+          {shown.client.site ? (
+            <a
+              href={shown.client.site}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-2.5 rounded-full bg-white font-semibold text-ink transition-colors hover:bg-brand-4 ${small ? 'px-3 py-1 text-[11px]' : 'px-4 py-1.5 text-xs'}`}
+            >
+              Visit website ↗
+            </a>
+          ) : (
+            shown.client.work && (
+              <span className={`mt-2.5 rounded-full border border-[rgba(156,194,255,.35)] bg-white/[.08] text-haze ${small ? 'px-3 py-1 text-[11px]' : 'px-4 py-1.5 text-xs'}`}>
+                {shown.client.work}
+              </span>
+            )
+          )}
         </div>
       )}
     </div>

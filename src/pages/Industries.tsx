@@ -48,8 +48,8 @@ const INDUSTRIES: Industry[] = [
     icon: 'health',
     challenge: 'Appointments and records still run on paper.',
     builds: ['Booking systems', 'Patient records', 'WhatsApp reminders'],
-    related: 'Coming soon',
-    work: '[Case study]',
+    related: 'Healthcare clients',
+    work: 'Maatrusri Hospital · Veda Gastro',
     dark: false,
   },
   {
