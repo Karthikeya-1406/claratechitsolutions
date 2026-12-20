@@ -10,7 +10,7 @@ Items marked 📨 are things to send to Claude so the website can be updated.
 - [ ] 📨 Replace the placeholders still on the site:
   - [ ] Reply time: "We reply within **[X] hours**" (Solutions, Contact and the call-to-action bands)
   - [ ] Stats on Home: **[150+]** and other `[ ]` numbers
-  - [ ] Founder name on the About page
+  - [x] Founder name on the About page
   - [ ] Testimonials on Home (real client names and quotes, with their permission)
   - [ ] FAQ answers on Home and Contact (currently `[Answer]`)
   - [ ] Case study result on Portfolio (**[X%]**)

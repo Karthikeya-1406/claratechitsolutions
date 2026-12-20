@@ -14,6 +14,34 @@ const REGIONS = [
   { id: 'uae', n: '04', t: 'UAE' },
 ]
 
+type Logo = { name: string; src: string }
+
+const STACK: Logo[] = [
+  { name: 'Google Workspace', src: '/tools/google-workspace.webp' },
+  { name: 'Claude', src: '/tools/claude.webp' },
+  { name: 'OpenAI ChatGPT', src: '/tools/openai.webp' },
+  { name: 'n8n', src: '/tools/n8n.webp' },
+  { name: 'Figma', src: '/tools/figma.webp' },
+  { name: 'GitHub', src: '/tools/github.webp' },
+  { name: 'Visual Studio Code', src: '/tools/vscode.webp' },
+  { name: 'Postman', src: '/tools/postman.webp' },
+  { name: 'Playwright', src: '/tools/playwright.webp' },
+  { name: 'Jest', src: '/tools/jest.webp' },
+  { name: 'Docker', src: '/tools/docker.webp' },
+  { name: 'React', src: '/tools/react.webp' },
+  { name: 'Node.js', src: '/tools/nodejs.webp' },
+  { name: 'TypeScript', src: '/tools/typescript.webp' },
+  { name: 'Tailwind CSS', src: '/tools/tailwind.webp' },
+  { name: 'Flutter', src: '/tools/flutter.webp' },
+  { name: 'PostgreSQL', src: '/tools/postgresql.webp' },
+]
+
+const PARTNERS: Logo[] = [
+  { name: 'Biggmindz Solutions', src: '/partners/biggmindz.webp' },
+  { name: 'AM Growth Partners', src: '/partners/am-growth-partners.webp' },
+  { name: 'Kathuv', src: '/partners/kathuv.webp' },
+]
+
 const PILLARS: { icon: IconName; iconColor: string; title: string; text: string; box: string; textColor: string }[] = [
   {
     icon: 'target',
@@ -63,6 +91,43 @@ function PillarCard({ p, wait }: { p: (typeof PILLARS)[number]; wait: number }) 
   )
 }
 
+const LogoBox = ({ logo }: { logo: Logo }) => (
+  <img src={logo.src} alt={logo.name} title={logo.name} width={96} height={96} fetchPriority="low" className="size-[68px] max-w-none rounded-[18%] border border-[#e3e7ef] sm:size-[88px]" />
+)
+
+/** A heading with a row of logos under it, nothing else. `slide` makes the row scroll by itself in a loop. */
+function LogoGroup({ eyebrow, line1, line2, logos, wait, slide }: { eyebrow: string; line1: string; line2: string; logos: Logo[]; wait: number; slide?: boolean }) {
+  return (
+    <div className="min-w-0">
+      <div data-reveal="fade" data-delay={wait}>
+        <SectionTitle eyebrow={eyebrow} line1={line1} line2={line2} className="text-[clamp(34px,3.65vw,48px)]!" />
+      </div>
+      {slide ? (
+        <div data-reveal="fade" data-delay={wait + 200} className="logo-slide mt-9">
+          {/* The second copy follows the first, so the loop has no gap */}
+          {[false, true].map((copy) => (
+            <ul key={String(copy)} aria-hidden={copy || undefined} className="flex shrink-0">
+              {logos.map((l) => (
+                <li key={l.name} className="mr-4 shrink-0">
+                  <LogoBox logo={l} />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ) : (
+        <ul className="mt-9 flex flex-wrap gap-4">
+          {logos.map((l, i) => (
+            <li key={l.name} data-reveal="pop" data-delay={wait + 200 + i * 100}>
+              <LogoBox logo={l} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 export default function About() {
   const storyRef = useReveal<HTMLElement>('[data-reveal]')
   const founderRef = useReveal<HTMLDivElement>('[data-reveal]')
@@ -70,6 +135,7 @@ export default function About() {
   const lifeRef = useReveal<HTMLElement>()
   const lifeCardsRef = useReveal<HTMLDivElement>('[data-reveal="deal"] .ant')
   const presenceRef = useReveal<HTMLElement>()
+  const stackRef = useReveal<HTMLElement>()
   const [region, setRegion] = useState<string | null>(null)
   const hover = useRef<{ id: string | null; timer: number }>({ id: null, timer: 0 })
   const chooseRegion = (id: string | null) => {
@@ -108,7 +174,7 @@ export default function About() {
                 <span className="gt">We architect the digital future of businesses.”</span>
               </div>
               <p data-reveal="fade" data-delay="450" className="mt-[26px] max-w-[560px] text-[17px] leading-[1.65] text-body">
-                [Founding story — two lines on why Claratech started and the problem it set out to solve.]
+                We saw too many business owners give up on going digital because the price of good technology scared them away. As engineers, we knew it didn’t have to be that way. So we started Claratech to build premium, enterprise-grade software at a fair price, so every business can go digital with less stress.
               </p>
             </div>
             <div
@@ -118,14 +184,21 @@ export default function About() {
               data-delay="350"
               className="dk relative flex min-h-[360px] min-w-0 flex-[1_1_320px] flex-col justify-end overflow-hidden rounded-[28px] p-7"
             >
-              <div className="hz" style={{ top: '60%', left: '-40%', width: '180%', height: 400 }} />
-              <div data-reveal="pop" data-delay="800" className="mono absolute top-7 left-7 flex size-[84px] items-center justify-center rounded-full border border-[rgba(156,194,255,.35)] bg-white/[.08]">
-                Photo
-              </div>
+              <div className="hz" style={{ top: '36%', left: '-40%', width: '180%', height: 400 }} />
+              <img
+                data-reveal="pop"
+                data-delay="800"
+                src="/founder.webp"
+                alt="Gnaneshwara Sairam Indrala, founder of Claratech IT Solutions"
+                width={84}
+                height={84}
+                loading="lazy"
+                className="absolute top-7 left-7 size-[84px] rounded-full border border-[rgba(156,194,255,.35)] object-cover"
+              />
               <div className="relative">
-                <div data-reveal="pop" data-delay="900" className="ant text-[28px]">[Founder name]</div>
-                <div data-reveal="pop" data-delay="980" className="mono mt-1.5 text-brand-4">Founder &amp; [Title]</div>
-                <p data-reveal="pop" data-delay="1060" className="mt-3 text-[15px] leading-[1.55] text-dim">“[One-line founder message.]”</p>
+                <div data-reveal="pop" data-delay="900" className="ant text-[28px]">Gnaneshwara Sairam Indrala</div>
+                <div data-reveal="pop" data-delay="980" className="mono mt-1.5 text-brand-4">Founder, CEO &amp; Director</div>
+                <p data-reveal="pop" data-delay="1060" className="mt-3 text-[15px] leading-[1.55] text-dim">“Every business deserves technology that works as hard as it does.”</p>
               </div>
             </div>
           </div>
@@ -207,9 +280,9 @@ export default function About() {
               </div>
             </div>
             {[
-              ['[150+]', 'Solutions delivered'],
-              ['[99%]', 'Client satisfaction'],
-              ['[X]+', 'Years building'],
+              ['150+', 'Solutions delivered'],
+              ['99%', 'Client satisfaction'],
+              ['5+', 'Years building'],
             ].map(([v, l], i) => (
               <div key={l} data-reveal="deal" data-delay={820 + i * 120} className="wc rounded-[28px] p-[34px]">
                 <div className="ant gt text-[72px] leading-none">
@@ -218,6 +291,15 @@ export default function About() {
                 <div className="mono mt-2.5 text-muted">{l}</div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* 05 Tools we use | 06 Partner companies */}
+        <section ref={stackRef} id="stack" className="wrap pb-[calc(110*var(--u))]">
+          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:gap-9">
+            <LogoGroup eyebrow="05 — Our stack" line1="Our AI & cloud stack" line2="and ecosystem." logos={STACK} wait={0} slide />
+            <div aria-hidden="true" className="border-t-2 border-dotted border-[#b4bfd3] lg:border-t-0 lg:border-l-2" />
+            <LogoGroup eyebrow="06 — Our network" line1="Trusted" line2="delivery network." logos={PARTNERS} wait={300} />
           </div>
         </section>
 
