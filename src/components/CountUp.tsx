@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-const DELAY = 300
 const DURATION = 1200
 
 /**
@@ -8,7 +7,7 @@ const DURATION = 1200
  * exact text given ("150+", "24/7"). The final value is what's in the page itself, so
  * search engines, no-JavaScript and reduced-motion visitors just see that.
  */
-export function CountUp({ value }: { value: string }) {
+export function CountUp({ value, delay = 300 }: { value: string; /** ms after it comes into view */ delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const el = ref.current
@@ -21,7 +20,7 @@ export function CountUp({ value }: { value: string }) {
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
         io.disconnect()
-        const begin = performance.now() + DELAY
+        const begin = performance.now() + delay
         const tick = (now: number) => {
           const t = Math.min(1, Math.max(0, (now - begin) / DURATION))
           if (t === 1) {
@@ -43,6 +42,6 @@ export function CountUp({ value }: { value: string }) {
       cancelAnimationFrame(raf)
       el.textContent = value
     }
-  }, [value])
+  }, [value, delay])
   return <span ref={ref}>{value}</span>
 }

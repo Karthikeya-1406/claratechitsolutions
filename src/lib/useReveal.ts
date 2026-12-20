@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react'
 
-/** Delay between items that come into view together. Heading + 5 cards: 5 gaps + the 0.7s `grow-in` = 0.95s. */
+/** Default delay between items that come into view together. Heading + 5 cards: 5 gaps + the 0.7s `grow-in` = 0.95s. */
 const STAGGER = 50
 
 /**
  * Scroll-in animation: put the returned ref on a section and mark children with
- * `data-reveal` set to "pop", "grow", "fade", "slide", "drop", "emerge", "wipe-down" or "wipe-right"
+ * `data-reveal` set to "pop", "grow", "fade", "slide", "slide-left", "drop", "deal", "emerge", "wipe-down", "wipe-up"
+ * or "wipe-right"
  * (styles in index.css). The section itself can have one too. Each plays once, when
  * it enters the screen.
  *
+ * Items that come into view together follow each other `stagger` ms apart, plus any `data-delay`.
  * For a fixed order, pass `trigger`, a selector inside the section: when that element comes
  * into view (or is already scrolled past), every item starts after its own `data-delay` in ms.
  *
@@ -18,7 +20,7 @@ const STAGGER = 50
  * Items are only hidden from here, so without JavaScript, or with
  * reduced motion on, everything is simply visible.
  */
-export function useReveal<T extends HTMLElement>(trigger?: string) {
+export function useReveal<T extends HTMLElement>(trigger?: string, stagger = STAGGER) {
   const ref = useRef<T>(null)
   useEffect(() => {
     if (!ref.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -29,6 +31,14 @@ export function useReveal<T extends HTMLElement>(trigger?: string) {
       return !scope || scope.contains(root)
     })
     const show = (el: HTMLElement, delay: number) => {
+      // "deal": start centred on the first sibling, or on the element marked `data-deal-from` if
+      // the section has one, wherever the layout has put each card at this screen size.
+      const first = root.querySelector('[data-deal-from]') ?? el.parentElement?.firstElementChild
+      if (el.dataset.reveal === 'deal' && first instanceof HTMLElement) {
+        const x = first.offsetLeft + first.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2)
+        const y = first.offsetTop + first.offsetHeight / 2 - (el.offsetTop + el.offsetHeight / 2)
+        el.style.setProperty('--from', `${x}px ${y}px`)
+      }
       el.style.animationDelay = `${delay}ms`
       el.dataset.state = 'in'
     }
@@ -43,7 +53,8 @@ export function useReveal<T extends HTMLElement>(trigger?: string) {
           return
         }
         visible.forEach((e, i) => {
-          show(e.target as HTMLElement, i * STAGGER)
+          const el = e.target as HTMLElement
+          show(el, i * stagger + Number(el.dataset.delay ?? 0))
           io.unobserve(e.target)
         })
       },
@@ -58,6 +69,6 @@ export function useReveal<T extends HTMLElement>(trigger?: string) {
       io.disconnect()
       for (const el of items) delete el.dataset.state
     }
-  }, [trigger])
+  }, [trigger, stagger])
   return ref
 }

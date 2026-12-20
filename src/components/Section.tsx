@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Navbar } from './Navbar'
 import { Typewriter, introTiming, type TypeLine } from './Typewriter'
 import { CONTACT } from '../data/contact'
+import { useReveal } from '../lib/useReveal'
 
 /** Mono eyebrow label with the skewed blue slash. */
 export function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
@@ -122,28 +123,45 @@ export function CtaBand({
   primary?: string
   secondary?: { label: string; href: string }
 }) {
+  const ref = useReveal<HTMLElement>('h2')
   const external = secondary.href.startsWith('http')
   return (
-    <section className="bg-band relative mx-3 mb-[calc(120*var(--u))] overflow-hidden rounded-[32px] px-5 pt-[calc(100*var(--u))] pb-[calc(180*var(--u))] text-center text-white sm:mx-6 sm:px-8">
+    <section ref={ref} className="bg-band relative mx-3 mb-[calc(120*var(--u))] overflow-hidden rounded-[32px] px-5 pt-[calc(100*var(--u))] pb-[calc(180*var(--u))] text-center text-white sm:mx-6 sm:px-8">
       <div className="hz" style={{ top: '74%' }} />
       <div className="relative">
-        <Eyebrow dark>{eyebrow}</Eyebrow>
-        <h2 className="ant h-band mx-auto mt-[18px]">
+        <div data-reveal="fade" data-delay="300">
+          <Eyebrow dark>{eyebrow}</Eyebrow>
+        </div>
+        <h2 data-reveal="pop" className="ant h-band mx-auto mt-[18px]">
           {line1}
           <br />
           <span className="gt">{line2}</span>
         </h2>
-        <p className="mx-auto mt-[22px] max-w-[520px] text-[17px] leading-[1.6] text-dim">{text}</p>
+        <p data-reveal="fade" data-delay="380" className="mx-auto mt-[22px] max-w-[520px] text-[17px] leading-[1.6] text-dim">
+          {text}
+        </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-          <Link to="/contact" className="pill bg-white px-[26px] py-4 text-ink">
+          <Link data-reveal="wipe-right" data-delay="650" to="/contact" className="pill bg-white px-[26px] py-4 text-ink">
             {primary} <span>→</span>
           </Link>
           {external ? (
-            <a href={secondary.href} target="_blank" rel="noreferrer" className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white">
+            <a
+              data-reveal="pop"
+              data-delay="1000"
+              href={secondary.href}
+              target="_blank"
+              rel="noreferrer"
+              className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white"
+            >
               {secondary.label}
             </a>
           ) : (
-            <Link to={secondary.href} className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white">
+            <Link
+              data-reveal="pop"
+              data-delay="1000"
+              to={secondary.href}
+              className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white"
+            >
               {secondary.label}
             </Link>
           )}
@@ -154,11 +172,25 @@ export function CtaBand({
 }
 
 /** Simple tag list. */
-export function Tags({ items, dark }: { items: string[]; dark?: boolean }) {
+export function Tags({
+  items,
+  dark,
+  popFrom,
+}: {
+  items: string[]
+  dark?: boolean
+  /** Inside a `useReveal` section: pop the tags in one by one, starting after this many ms. */
+  popFrom?: number
+}) {
   return (
     <div className="flex flex-wrap gap-2">
-      {items.map((t) => (
-        <span key={t} className={dark ? 'tag-dark' : 'tag-light'}>
+      {items.map((t, i) => (
+        <span
+          key={t}
+          data-reveal={popFrom === undefined ? undefined : 'pop'}
+          data-delay={popFrom === undefined ? undefined : popFrom + i * 70}
+          className={dark ? 'tag-dark' : 'tag-light'}
+        >
           {t}
         </span>
       ))}

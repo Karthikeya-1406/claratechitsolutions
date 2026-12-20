@@ -270,6 +270,29 @@
     [data-state='in'][data-reveal='drop'] { --row: var(--n); }
     [data-state='in'][data-reveal='drop']:nth-child(3) { --row: 2; }
   }
+  /* Comes out from behind the first card in its row or grid (--from is measured in useReveal.ts) */
+  [data-state='in'][data-reveal='deal'] {
+    z-index: 1;
+    animation: slide-out 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  [data-state='in'][data-reveal='deal']:nth-child(2) { z-index: 3; }
+  [data-state='in'][data-reveal='deal']:nth-child(3) { z-index: 2; }
+  [data-reveal]:has(+ [data-reveal='deal']):first-child { z-index: 4; }
+  /* Text rows that come out from behind the z-5 card on their right, moving left. Below 992px
+     that card is underneath them, so they rise out of it; all four move the same distance,
+     which keeps the (see-through) rows from crossing each other. */
+  [data-state='in'][data-reveal='slide-left'] {
+    --from: calc(100% + 28px) 0;
+    animation: slide-left 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @media (max-width: 991px) {
+    [data-state='in'][data-reveal='slide-left'] { --from: 0 calc(400% + 28px); }
+  }
+  @keyframes slide-left {
+    0% { opacity: 0; translate: var(--from); }
+    15% { opacity: 1; }
+    100% { opacity: 1; translate: 0 0; }
+  }
   @keyframes slide-out {
     0% { opacity: 0; translate: var(--from); }
     1% { opacity: 1; }
@@ -278,18 +301,27 @@
   [data-state='in'][data-reveal='wipe-down'] {
     animation: wipe-down 0.6s ease-out backwards;
   }
-  /* For pill-shaped buttons: the rounded end travels from left to right */
+  /* The rounded end travels from left to right. Pill-shaped unless --wipe-radius is set. */
   [data-state='in'][data-reveal='wipe-right'] {
     animation: wipe-right 0.8s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  [data-state='in'][data-reveal='wipe-up'] {
+    animation: wipe-up 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+  }
+  @keyframes wipe-up {
+    0% { clip-path: inset(100% 0 0 0 round var(--wipe-radius, 0px)); }
+    90% { clip-path: inset(0 0 0 0 round var(--wipe-radius, 0px)); }
+    /* Open up past the edges, so a card's shadow isn't cut off */
+    100% { clip-path: inset(-40px -40px -40px -40px round var(--wipe-radius, 0px)); }
   }
   @keyframes wipe-down {
     from { clip-path: inset(0 -10px 100% -10px); }
     to { clip-path: inset(0 -10px -10px -10px); }
   }
   @keyframes wipe-right {
-    0% { clip-path: inset(0 100% 0 0 round 999px); }
-    90% { clip-path: inset(0 0 0 0 round 999px); }
-    100% { clip-path: inset(-40px -40px -40px -40px round 999px); }
+    0% { clip-path: inset(0 100% 0 0 round var(--wipe-radius, 999px)); }
+    90% { clip-path: inset(0 0 0 0 round var(--wipe-radius, 999px)); }
+    100% { clip-path: inset(-40px -40px -40px -40px round var(--wipe-radius, 999px)); }
   }
   /* Grows out of the element above it. Set --rise to the distance up to that element's middle. */
   [data-state='in'][data-reveal='emerge'] {
