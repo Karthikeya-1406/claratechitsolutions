@@ -10,6 +10,7 @@ import Landing from './pages/Landing'
 import NotFound from './pages/NotFound'
 import Insights from './pages/Insights'
 import ArticlePage from './pages/ArticlePage'
+import { WhatsAppButton } from './components/WhatsAppButton'
 import { applySeo, getSeo } from './seo/seo'
 
 function RouteEffects() {
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/insights/:slug" element={<ArticlePage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      <WhatsAppButton />
     </div>
   )
 }

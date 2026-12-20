@@ -1,21 +1,17 @@
+import { useEffect, useRef, useState } from 'react'
 import { SiteFooter } from '../components/Footer'
 import { CtaBand, Eyebrow, LightBody, PageHero, SectionTitle } from '../components/Section'
 import { CountUp } from '../components/CountUp'
 import { Icon, type IconName } from '../components/Icon'
+import { WorldMap } from '../components/WorldMap'
 import { useReveal } from '../lib/useReveal'
 
+/** Countries in "Global presence", shown as buttons above the map. */
 const REGIONS = [
-  { n: '01', t: 'India (HQ)', d: 'Hyderabad engineering team serving clients globally.', active: true },
-  { n: '02', t: 'United States', d: 'Scalable solutions for high-growth tech firms.' },
-  { n: '03', t: 'United Kingdom', d: 'Modern digital systems for fintech and enterprise leaders.' },
-  { n: '04', t: 'UAE', d: 'Cloud and intelligent workflow ecosystems.' },
-]
-
-const MAP_DOTS = [
-  { left: '70%', top: '44%', hq: true },
-  { left: '22%', top: '38%' },
-  { left: '47%', top: '30%' },
-  { left: '62%', top: '46%' },
+  { id: 'india', n: '01', t: 'India (HQ)' },
+  { id: 'usa', n: '02', t: 'United States' },
+  { id: 'uk', n: '03', t: 'United Kingdom' },
+  { id: 'uae', n: '04', t: 'UAE' },
 ]
 
 const PILLARS: { icon: IconName; iconColor: string; title: string; text: string; box: string; textColor: string }[] = [
@@ -74,8 +70,20 @@ export default function About() {
   const lifeRef = useReveal<HTMLElement>()
   const lifeCardsRef = useReveal<HTMLDivElement>('[data-reveal="deal"] .ant')
   const presenceRef = useReveal<HTMLElement>()
-  // Waits for the last row, so the card the rows come out of is on screen too.
-  const regionsRef = useReveal<HTMLDivElement>('[data-reveal="slide-left"]:last-child')
+  const [region, setRegion] = useState<string | null>(null)
+  const hover = useRef<{ id: string | null; timer: number }>({ id: null, timer: 0 })
+  const chooseRegion = (id: string | null) => {
+    clearTimeout(hover.current.timer)
+    hover.current = { id, timer: 0 }
+    setRegion(id)
+  }
+  /** Waits a moment first, so a mouse that is only passing by doesn't move the map. */
+  const hoverRegion = (id: string | null) => {
+    if (hover.current.id === id) return
+    clearTimeout(hover.current.timer)
+    hover.current = { id, timer: window.setTimeout(() => setRegion(id), 140) }
+  }
+  useEffect(() => () => clearTimeout(hover.current.timer), [])
   return (
     <>
       <PageHero
@@ -140,38 +148,38 @@ export default function About() {
           <div data-reveal="pop">
             <SectionTitle eyebrow="03 — Global presence" line1="Built in Hyderabad." line2="Trusted across 4 countries." />
           </div>
-          <div ref={regionsRef} data-reveal-scope className="mt-12 flex flex-wrap items-stretch gap-7">
-            <div className="flex min-w-0 flex-[1_1_420px] flex-col">
-              {REGIONS.map((r, i) => (
-                <div key={r.n} data-reveal="slide-left" data-delay={700 + i * 130} className="flex items-start gap-[22px] border-b border-line-2 py-[22px]">
-                  <span className={`ant text-[44px] leading-none ${r.active ? 'text-brand' : 'text-[#C2CAD9]'}`}>{r.n}</span>
-                  <div>
-                    <div className="ant text-[26px]">{r.t}</div>
-                    <p className="mt-1.5 text-[15px] text-muted">{r.d}</p>
-                  </div>
-                </div>
-              ))}
+          {/* Stays zoomed while the mouse is anywhere over the countries or the map */}
+          <div onPointerLeave={(e) => e.pointerType === 'mouse' && hoverRegion(null)}>
+            <div data-reveal="pop" role="group" aria-label="Countries" className="mt-8 grid gap-x-7 sm:grid-cols-2 lg:grid-cols-4">
+              {REGIONS.map((r) => {
+                const on = region === r.id
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    aria-pressed={on}
+                    onPointerEnter={(e) => e.pointerType === 'mouse' && hoverRegion(r.id)}
+                    // A mouse has already chosen it by hovering; a tap or the keyboard can also switch it off.
+                    onClick={(e) => chooseRegion(on && (e.nativeEvent as PointerEvent).pointerType !== 'mouse' ? null : r.id)}
+                    className={`group flex cursor-pointer items-center gap-4 border-b py-[22px] text-left transition-colors ${on ? 'border-brand' : 'border-line-2 hover:border-brand-4'}`}
+                  >
+                    <span className={`ant w-[46px] shrink-0 text-[44px] leading-none transition-colors ${on ? 'text-brand' : 'text-[#C2CAD9] group-hover:text-brand-4'}`}>{r.n}</span>
+                    <span className="ant min-w-0 text-[26px] leading-tight">{r.t}</span>
+                  </button>
+                )
+              })}
             </div>
             <div
-              data-reveal="grow"
-              data-delay="100"
-              className="dk relative z-[5] min-h-[420px] min-w-0 flex-[1_1_480px] overflow-hidden rounded-[28px]"
+              data-reveal="fade"
+              className="dk relative mt-8 aspect-[4/3] w-full sm:aspect-[2/1] overflow-hidden rounded-[28px]"
               style={{
                 backgroundImage:
                   'radial-gradient(rgba(156,194,255,.22) 1.2px,transparent 1.4px),radial-gradient(70% 70% at 70% 50%,rgba(47,107,255,.35),rgba(47,107,255,0) 70%),linear-gradient(160deg,#121B36,#070B16)',
                 backgroundSize: '14px 14px,100% 100%,100% 100%',
               }}
             >
-              {MAP_DOTS.map((d) => (
-                <span
-                  key={d.left + d.top}
-                  className={`absolute size-3.5 rounded-full shadow-[0_0_0_6px_rgba(47,107,255,.25),0_0_24px_#2F6BFF] ${
-                    d.hq ? 'bg-white' : 'bg-brand-3'
-                  }`}
-                  style={{ left: d.left, top: d.top }}
-                />
-              ))}
-              <span className="mono absolute bottom-[22px] left-6 text-brand-4">HQ · Hyderabad, India</span>
+              <WorldMap places={REGIONS} selected={region} onSelect={chooseRegion} onHover={hoverRegion} />
+              <span className="mono pointer-events-none absolute bottom-[22px] left-6 text-brand-4">HQ · Hyderabad, India</span>
             </div>
           </div>
         </section>
