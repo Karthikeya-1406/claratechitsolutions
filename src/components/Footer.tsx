@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Logo } from './Navbar'
 import { Eyebrow } from './Section'
+import { useReveal } from '../lib/useReveal'
 import { CONTACT } from '../data/contact'
 import { INDUSTRY_LANDINGS, SERVICE_LANDINGS, landingPath } from '../data/landing'
 
@@ -26,13 +27,23 @@ function FooterLinks() {
 
 /** Centered footer used on the home page. */
 export function HomeFooter() {
+  const ref = useReveal<HTMLElement>('[data-reveal]')
   return (
-    <footer className="bg-foot relative overflow-hidden rounded-t-[36px] px-5 pt-[calc(100*var(--u))] pb-9 text-center text-white sm:px-8">
+    <footer ref={ref} className="bg-foot relative overflow-hidden rounded-t-[36px] px-5 pt-[calc(100*var(--u))] pb-9 text-center text-white sm:px-8">
       <div className="hz opacity-80" style={{ top: '62%' }} />
       <div className="relative">
         <Eyebrow dark>Software · AI · Automation</Eyebrow>
-        <div className="ant gt mt-4 text-[clamp(64px,min(14vw,24vh),210px)] leading-[1.05]">CLARATECH</div>
-        <Link to="/contact" className="pill mt-[30px] bg-white px-7 py-4 text-ink">
+        {/* In front of the button, which comes out from behind the letters */}
+        <div data-reveal="grow" className="ant gt relative z-[1] mt-4 text-[clamp(64px,min(14vw,24vh),210px)] leading-[1.05]">
+          CLARATECH
+        </div>
+        {/* --rise: half the big text, the 30px gap and half the button */}
+        <Link
+          data-reveal="emerge"
+          data-delay="450"
+          to="/contact"
+          className="pill mt-[30px] [--rise:calc(-57px_-_0.525*clamp(64px,min(14vw,24vh),210px))] bg-white px-7 py-4 text-ink"
+        >
           Book Free Consultation <span>→</span>
         </Link>
         <div className="mx-auto mt-[calc(90*var(--u))] max-w-[1160px] border-t border-[rgba(156,194,255,.25)] pt-10">

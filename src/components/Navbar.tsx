@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import logo from '../assets/logo.webp'
 
 const LINKS = [
+  { to: '/', label: 'Home' },
   { to: '/solutions', label: 'Solutions' },
   { to: '/industries', label: 'Industries' },
   { to: '/portfolio', label: 'Portfolio' },
@@ -31,11 +32,10 @@ export function Logo({ size = 40, img = 26, text = 22, glow = true }) {
   )
 }
 
-/** Top navigation. The home page design omits the "Home" link. */
-export function Navbar({ showHome = true }: { showHome?: boolean }) {
+/** Top navigation. */
+export function Navbar() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
-  const items = showHome ? [{ to: '/', label: 'Home' }, ...LINKS] : LINKS
 
   useEffect(() => setOpen(false), [pathname])
 
@@ -47,7 +47,7 @@ export function Navbar({ showHome = true }: { showHome?: boolean }) {
         </Link>
 
         <div className="hidden gap-[30px] text-[15px] font-medium lg:flex">
-          {items.map((item) => (
+          {LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -82,7 +82,7 @@ export function Navbar({ showHome = true }: { showHome?: boolean }) {
 
       {open && (
         <div className="mx-auto mt-4 flex max-w-[1220px] flex-col gap-1 rounded-3xl border border-[rgba(156,194,255,.25)] bg-[rgba(7,11,22,.94)] p-4 backdrop-blur lg:hidden">
-          {items.map((item) => (
+          {LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

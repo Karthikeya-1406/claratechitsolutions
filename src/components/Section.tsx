@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Navbar } from './Navbar'
+import { Typewriter, introTiming, type TypeLine } from './Typewriter'
 import { CONTACT } from '../data/contact'
+import { useReveal } from '../lib/useReveal'
 
 /** Mono eyebrow label with the skewed blue slash. */
 export function Eyebrow({ children, dark = false }: { children: ReactNode; dark?: boolean }) {
@@ -40,7 +42,7 @@ export function SectionTitle({
 /** Pill badge with glowing dot that sits above every hero headline. */
 export function HeroBadge({ children }: { children: ReactNode }) {
   return (
-    <span className="mono inline-flex items-center gap-2 rounded-full border border-[rgba(156,194,255,.25)] bg-white/[.06] px-4 py-2 text-haze">
+    <span className="pop mono inline-flex items-center gap-2 rounded-full border border-[rgba(156,194,255,.25)] bg-white/[.06] px-4 py-2 text-haze">
       <span className="size-[7px] shrink-0 rounded-full bg-brand-3 shadow-[0_0_10px_#5B95FF]" />
       {children}
     </span>
@@ -71,6 +73,7 @@ export function PageHero({
   compact?: boolean
   children?: ReactNode
 }) {
+  const lines: TypeLine[] = [{ text: line1 }, ...(line2 ? [{ text: line2, gradient: true }] : [])]
   return (
     <section className="bg-hero relative overflow-hidden pb-[calc(170*var(--u))] text-white">
       <svg
@@ -93,19 +96,12 @@ export function PageHero({
       </svg>
       <div className="hz" style={horizonTop ? { top: horizonTop } : { bottom: 'calc(125 * var(--u) - 700px)' }} />
       <Navbar />
-      <div className="wrap relative z-[2] pt-[calc(90*var(--u))]">
+      {/* Keyed by headline, so the intro replays when moving between two pages that share a layout */}
+      <div key={line1 + line2} className="wrap relative z-[2] pt-[calc(90*var(--u))]" style={introTiming(lines)}>
         <HeroBadge>{badge}</HeroBadge>
-        <h1 className={`ant mt-9 max-w-[900px] ${compact ? 'h-section' : 'h-hero'}`}>
-          <span className="text-white">{line1}</span>
-          {line2 && (
-            <>
-              <br />
-              <span className="gt">{line2}</span>
-            </>
-          )}
-        </h1>
-        <p className="mt-7 max-w-[560px] text-lg leading-[1.6] text-dim">{intro}</p>
-        {children && <div className="mt-[34px] flex flex-wrap gap-2.5">{children}</div>}
+        <Typewriter lines={lines} className={`ant mt-9 max-w-[900px] ${compact ? 'h-section' : 'h-hero'}`} />
+        <p className="pop [--o:1] mt-7 max-w-[560px] text-lg leading-[1.6] text-dim">{intro}</p>
+        {children && <div className="pop-kids mt-[34px] flex flex-wrap gap-2.5">{children}</div>}
       </div>
     </section>
   )
@@ -127,28 +123,45 @@ export function CtaBand({
   primary?: string
   secondary?: { label: string; href: string }
 }) {
+  const ref = useReveal<HTMLElement>('h2')
   const external = secondary.href.startsWith('http')
   return (
-    <section className="bg-band relative mx-3 mb-[calc(120*var(--u))] overflow-hidden rounded-[32px] px-5 pt-[calc(100*var(--u))] pb-[calc(180*var(--u))] text-center text-white sm:mx-6 sm:px-8">
+    <section ref={ref} className="bg-band relative mx-3 mb-[calc(120*var(--u))] overflow-hidden rounded-[32px] px-5 pt-[calc(100*var(--u))] pb-[calc(180*var(--u))] text-center text-white sm:mx-6 sm:px-8">
       <div className="hz" style={{ top: '74%' }} />
       <div className="relative">
-        <Eyebrow dark>{eyebrow}</Eyebrow>
-        <h2 className="ant h-band mx-auto mt-[18px]">
+        <div data-reveal="fade" data-delay="300">
+          <Eyebrow dark>{eyebrow}</Eyebrow>
+        </div>
+        <h2 data-reveal="pop" className="ant h-band mx-auto mt-[18px]">
           {line1}
           <br />
           <span className="gt">{line2}</span>
         </h2>
-        <p className="mx-auto mt-[22px] max-w-[520px] text-[17px] leading-[1.6] text-dim">{text}</p>
+        <p data-reveal="fade" data-delay="380" className="mx-auto mt-[22px] max-w-[520px] text-[17px] leading-[1.6] text-dim">
+          {text}
+        </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-          <Link to="/contact" className="pill bg-white px-[26px] py-4 text-ink">
+          <Link data-reveal="wipe-right" data-delay="650" to="/contact" className="pill bg-white px-[26px] py-4 text-ink">
             {primary} <span>→</span>
           </Link>
           {external ? (
-            <a href={secondary.href} target="_blank" rel="noreferrer" className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white">
+            <a
+              data-reveal="pop"
+              data-delay="1000"
+              href={secondary.href}
+              target="_blank"
+              rel="noreferrer"
+              className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white"
+            >
               {secondary.label}
             </a>
           ) : (
-            <Link to={secondary.href} className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white">
+            <Link
+              data-reveal="pop"
+              data-delay="1000"
+              to={secondary.href}
+              className="pill border-[1.5px] border-[rgba(156,194,255,.5)] px-6 py-[15px] text-white hover:text-white"
+            >
               {secondary.label}
             </Link>
           )}
@@ -159,11 +172,25 @@ export function CtaBand({
 }
 
 /** Simple tag list. */
-export function Tags({ items, dark }: { items: string[]; dark?: boolean }) {
+export function Tags({
+  items,
+  dark,
+  popFrom,
+}: {
+  items: string[]
+  dark?: boolean
+  /** Inside a `useReveal` section: pop the tags in one by one, starting after this many ms. */
+  popFrom?: number
+}) {
   return (
     <div className="flex flex-wrap gap-2">
-      {items.map((t) => (
-        <span key={t} className={dark ? 'tag-dark' : 'tag-light'}>
+      {items.map((t, i) => (
+        <span
+          key={t}
+          data-reveal={popFrom === undefined ? undefined : 'pop'}
+          data-delay={popFrom === undefined ? undefined : popFrom + i * 70}
+          className={dark ? 'tag-dark' : 'tag-light'}
+        >
           {t}
         </span>
       ))}

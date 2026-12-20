@@ -1,17 +1,16 @@
 import { useEffect, useRef } from 'react'
 
 /** Crossfade length in seconds. Keep equal to the `.loop-vid` transition in index.css. */
-const FADE = 1.5
-/** Start the crossfade this much earlier than strictly needed, so it finishes before the clip ends. */
-const LEAD = 0.2
+const FADE = 0.25
 
 /**
  * Seamless background video loop.
  *
- * A plain `<video loop>` stutters at the loop point (the decoder restarts, and the
- * last frame doesn't match the first). Here two copies of the same clip are stacked:
- * shortly before the visible one ends, the hidden one restarts from 0 and fades in
- * on top over FADE seconds, then the two swap roles. `loop` stays on both as a
+ * A plain `<video loop>` can hitch at the loop point while the decoder restarts.
+ * The clip repeats exactly every `cycle` seconds and then runs on for about a second
+ * of the same frames as its start. Two copies are stacked: when the visible one
+ * reaches `cycle`, the hidden one starts from 0 (the same picture) and takes over
+ * with a very short fade, so the handoff can't be seen. `loop` stays on both as a
  * fallback if the script can't run or play() is refused.
  */
 export type VideoSource = { src: string; media?: string }
@@ -19,12 +18,15 @@ export type VideoSource = { src: string; media?: string }
 export function LoopVideo({
   sources,
   poster,
+  cycle,
   className = '',
 }: {
   /** First matching source wins, e.g. a small file for phones before the full-size one. */
   sources: VideoSource[]
   /** Still frame shown until the video can play. */
   poster?: string
+  /** Seconds after which the clip's picture repeats. The file must run at least 0.5s past this. */
+  cycle: number
   className?: string
 }) {
   const first = useRef<HTMLVideoElement>(null)
@@ -35,6 +37,12 @@ export function LoopVideo({
     if (!vids[0] || !vids[1]) return
     const [a, b] = vids as [HTMLVideoElement, HTMLVideoElement]
     const pair = [a, b]
+
+    // Visitors who ask for less motion get a still frame.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      a.pause()
+      return
+    }
 
     let current = 0
     let switching = false
@@ -54,11 +62,10 @@ export function LoopVideo({
 
     const tick = () => {
       const active = pair[current]
-      const remaining = active.duration - active.currentTime
-      if (!switching && !disabled && Number.isFinite(remaining) && remaining <= FADE + LEAD) {
+      if (!switching && !disabled && active.currentTime >= cycle) {
         switching = true
         const next = pair[1 - current]
-        next.currentTime = 0
+        if (next.currentTime !== 0) next.currentTime = 0
         next
           .play()
           .then(() => {
@@ -70,6 +77,8 @@ export function LoopVideo({
             timer = window.setTimeout(() => {
               active.classList.remove('active', 'under')
               active.pause()
+              // Rewind now, so the first frame is decoded and ready for the next handoff.
+              active.currentTime = 0
               current = 1 - current
               switching = false
             }, FADE * 1000)
@@ -89,9 +98,9 @@ export function LoopVideo({
       cancelAnimationFrame(raf)
       clearTimeout(timer)
     }
-  }, [])
+  }, [cycle])
 
-  const list = sources.map((s) => <source key={s.src} src={s.src} media={s.media} type="video/mp4" />)
+  const list = sources.map((s) => <source key={s.src} src={s.src} media={s.media} type={s.src.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />)
 
   return (
     <div aria-hidden="true" className={`pointer-events-none isolate ${className}`}>
