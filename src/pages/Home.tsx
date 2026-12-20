@@ -11,6 +11,7 @@ import { LoopVideo } from '../components/LoopVideo'
 import { Icon } from '../components/Icon'
 import { useReveal } from '../lib/useReveal'
 import { CONTACT } from '../data/contact'
+import { HOME_FAQS } from '../data/faqs'
 
 const ArrowCircle = ({ className = '' }: { className?: string }) => (
   <span className={`absolute right-[22px] bottom-[22px] flex size-[38px] items-center justify-center rounded-full ${className}`}>→</span>
@@ -32,21 +33,15 @@ const stepSlide = (n: number) => ({
 
 const FAQ_HEADLINE: TypeLine[] = [{ text: 'Questions?' }, { text: 'We’ve got answers.', gradient: true }]
 
+/** Real client quotes, used with their permission. The cards stay hidden while this is empty. */
+const TESTIMONIALS: { quote: string; name: string; company: string }[] = []
+
 /** Testimonial cards: they drop out from behind the numbers card, left to right. */
 const quoteDrop = (n: number) => ({
   'data-reveal': 'drop',
   'data-delay': 500 + n * 120,
   style: { '--n': n } as CSSProperties,
 })
-
-const FAQS = [
-  { q: 'How much does a custom project cost?', a: '[Answer — depends on scope; we share a clear quote after the free consultation.]' },
-  { q: 'How long does a project take?', a: '[Answer — typical timelines by project size.]' },
-  { q: 'Do you work with small businesses?', a: '[Answer]' },
-  { q: 'Do I own the code?', a: '[Answer]' },
-  { q: 'Do you support us after launch?', a: '[Answer]' },
-  { q: 'Can you work with clients outside India?', a: '[Answer]' },
-]
 
 export default function Home() {
   const whatRef = useReveal<HTMLElement>()
@@ -383,7 +378,7 @@ export default function Home() {
                 <span className="ant text-2xl">SpaceOak</span>
               </div>
               <span data-reveal="grow" data-delay="750" className="mono col-span-full justify-self-start rounded-full bg-white/[.06] px-3.5 py-2 text-[10px] text-brand-4">
-                Selected work · 9 projects
+                Some of our work
               </span>
             </div>
             <div ref={workLightRef} data-reveal-scope data-reveal="fade" className="wc min-w-0 flex-[1_1_440px] rounded-[28px] p-7 sm:p-10">
@@ -458,7 +453,7 @@ export default function Home() {
                 <span className="gt">Let’s fix it.</span>
               </h2>
               <p data-reveal="pop" data-delay="200" className="mt-[22px] max-w-[440px] text-[17px] leading-[1.6] text-dim">
-                Free consultation. No obligation. We reply within [X] hours.
+                Free consultation. No obligation. We reply within 24 hours.
               </p>
               <div data-reveal="fade" data-delay="550" className="mt-8 flex flex-wrap gap-3.5">
                 <Link to="/contact" className="pill bg-white px-[26px] py-4 text-ink">
@@ -488,23 +483,23 @@ export default function Home() {
             </h2>
           </div>
           <div data-reveal="fade" className="wc relative z-[5] grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-5 rounded-[26px] px-5 py-[30px]">
-            <Stat value={<><span className="sl" style={{ height: 34, width: 7 }} /><CountUp value="[150+]" /></>} label="Solutions delivered" border />
-            <Stat value={<CountUp value="[99%]" />} label="Client satisfaction" border />
+            <Stat value={<><span className="sl" style={{ height: 34, width: 7 }} /><CountUp value="150+" /></>} label="Solutions delivered" border />
+            <Stat value={<CountUp value="99%" />} label="Client satisfaction" border />
             <Stat value={<CountUp value="4" />} label="Countries served" border />
             <Stat value={<span className="gt"><CountUp value="24/7" /></span>} label="Support" />
           </div>
-          <div ref={quotesRef} data-reveal-scope className="drop-area mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
-            <figure {...quoteDrop(0)} className="dk m-0 overflow-hidden rounded-3xl p-7">
-              <blockquote className="m-0 text-[17px] leading-[1.55] text-white">“[Client testimonial — one or two lines about the result.]”</blockquote>
-              <figcaption className="mono mt-[18px] text-brand-4">[Name] · [Company]</figcaption>
-            </figure>
-            {[0, 1].map((i) => (
-              <figure key={i} {...quoteDrop(i + 1)} className="wc m-0 rounded-3xl p-7">
-                <blockquote className="m-0 text-[17px] leading-[1.55]">“[Client testimonial — one or two lines about the result.]”</blockquote>
-                <figcaption className="mono mt-[18px] text-muted">[Name] · [Company]</figcaption>
-              </figure>
-            ))}
-          </div>
+          {TESTIMONIALS.length > 0 && (
+            <div ref={quotesRef} data-reveal-scope className="drop-area mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-4">
+              {TESTIMONIALS.map((t, i) => (
+                <figure key={t.name} {...quoteDrop(i)} className={`m-0 rounded-3xl p-7 ${i === 0 ? 'dk overflow-hidden' : 'wc'}`}>
+                  <blockquote className={`m-0 text-[17px] leading-[1.55] ${i === 0 ? 'text-white' : ''}`}>“{t.quote}”</blockquote>
+                  <figcaption className={`mono mt-[18px] ${i === 0 ? 'text-brand-4' : 'text-muted'}`}>
+                    {t.name} · {t.company}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* 06 FAQ */}
@@ -523,7 +518,7 @@ export default function Home() {
             lines={FAQ_HEADLINE}
             className="ant h-section mt-[18px] mb-10 sm:text-[clamp(44px,min(5vw,8.6vh),72px)]"
           />
-          <Faq items={FAQS} revealAfter={950} />
+          <Faq items={HOME_FAQS} revealAfter={950} />
         </section>
 
         <HomeFooter />

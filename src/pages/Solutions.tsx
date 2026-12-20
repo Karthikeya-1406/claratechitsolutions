@@ -293,7 +293,7 @@ export default function Solutions() {
           eyebrow="Let’s talk"
           line1="Tell us the problem."
           line2="We’ll design the solution."
-          text="Free consultation. No obligation. We reply within [X] hours."
+          text="Free consultation. No obligation. We reply within 24 hours."
         />
       </LightBody>
       <SiteFooter />

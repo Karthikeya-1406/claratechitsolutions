@@ -3,10 +3,12 @@ import { SiteFooter } from '../components/Footer'
 import { LightBody, PageHero, SectionTitle } from '../components/Section'
 import { Faq } from '../components/Faq'
 import { Icon } from '../components/Icon'
+import { SocialLinks } from '../components/SocialLinks'
 import { Step } from '../components/Step'
 import { CONTACT } from '../data/contact'
 import { trackLead } from '../lib/analytics'
 import { useReveal } from '../lib/useReveal'
+import { CONTACT_FAQS } from '../data/faqs'
 
 const SERVICES = [
   'Software Development',
@@ -17,19 +19,12 @@ const SERVICES = [
   'Not sure yet',
 ]
 
-const FAQS = [
-  { q: 'How much does a custom project cost?', a: '[Answer]' },
-  { q: 'How long does a project take?', a: '[Answer]' },
-  { q: 'Do I own the code?', a: '[Answer]' },
-  { q: 'Can you work with clients outside India?', a: '[Answer]' },
-]
-
 const field =
   'mt-2 block w-full box-border rounded-[14px] border border-line-2 bg-field px-4 py-3.5 font-sans text-[15px] normal-case tracking-normal text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15'
 const label = 'mono block text-[10px] text-muted'
 
-type FormState = { name: string; email: string; phone: string; service: string; budget: string; details: string }
-const EMPTY: FormState = { name: '', email: '', phone: '', service: '', budget: '', details: '' }
+type FormState = { name: string; email: string; phone: string; service: string; details: string }
+const EMPTY: FormState = { name: '', email: '', phone: '', service: '', details: '' }
 
 export default function Contact() {
   const [form, setForm] = useState<FormState>(EMPTY)
@@ -88,14 +83,16 @@ export default function Contact() {
                 delay={740}
                 icon="pin"
                 label="Headquarters"
-                value="Hyderabad, Telangana, India 500100"
+                value={CONTACT.address}
                 href={CONTACT.maps}
                 cta="Get directions →"
                 external
               />
               <div data-reveal="deal" data-delay="860" className="wc flex flex-wrap items-center justify-between gap-3 rounded-3xl px-6 py-[22px]">
                 <span data-reveal="pop" data-delay="1310" className="mono text-[10px] text-muted">Follow us</span>
-                <span data-reveal="pop" data-delay="1370" className="text-sm font-semibold">LinkedIn · Instagram · X · Facebook</span>
+                <div data-reveal="pop" data-delay="1370" className="text-sm font-semibold">
+                  <SocialLinks colored />
+                </div>
               </div>
             </div>
 
@@ -129,16 +126,10 @@ export default function Contact() {
                       ))}
                     </select>
                   </label>
-                  <label data-reveal="pop" data-delay="300" className={label}>
-                    Budget range
-                    <select value={form.budget} onChange={set('budget')} className={field}>
-                      <option value="">[Budget options]</option>
-                    </select>
-                  </label>
-                  <label data-reveal="pop" data-delay="300" className={label}>
+                  <label data-reveal="pop" data-delay="300" className={`col-span-full ${label}`}>
                     Project details
                     <textarea
-                      rows={4}
+                      rows={6}
                       placeholder="What do you want to build? What problem should it solve?"
                       value={form.details}
                       onChange={set('details')}
@@ -157,13 +148,23 @@ export default function Contact() {
                 {sent ? (
                   // Separate keys: the message must be a new element, so it can't inherit the note's "not revealed yet" state.
                   <p key="sent" role="status" className="mt-3.5 text-sm font-semibold text-brand">
-                    Thanks — your enquiry is in. We’ll get back to you within [X] hours.
+                    Thanks — your enquiry is in. We’ll get back to you within 24 hours.
                   </p>
                 ) : (
-                  <p key="note" data-reveal="pop" data-delay="300" className="mt-3.5 text-[13px] text-muted">Free · No obligation · We reply within [X] hours. Your details stay private.</p>
+                  <p key="note" data-reveal="pop" data-delay="300" className="mt-3.5 text-[13px] text-muted">Free · No obligation · We reply within 24 hours. Your details stay private.</p>
                 )}
               </form>
             </div>
+          </div>
+          <div data-reveal="fade" data-delay="200" className="wc mt-6 h-[320px] overflow-hidden rounded-[30px] sm:h-[450px]">
+            <iframe
+              src={CONTACT.mapEmbed}
+              title="Claratech IT Solutions on Google Maps"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="block size-full border-0"
+            />
           </div>
         </section>
 
@@ -172,7 +173,7 @@ export default function Contact() {
             <SectionTitle eyebrow="02 — What happens next" line1="Three simple steps." line2="No pressure." />
           </div>
           <div ref={stepsRef} data-reveal-scope className="mt-12 grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
-            <Step n="01" t="We review" d="Your requirement, within [X] hours." variant="dark" reveal="pop" delay={300} />
+            <Step n="01" t="We review" d="Your requirement, within 24 hours." variant="dark" reveal="pop" delay={300} />
             <Step n="02" t="Free call" d="A 1-to-1 consultation on your goals." reveal="deal" delay={800} />
             <Step n="03" t="Proposal" d="Clear scope, timeline and quote." variant="royal" reveal="deal" delay={930} />
           </div>
@@ -183,7 +184,7 @@ export default function Contact() {
             <SectionTitle eyebrow="03 — Before you write" line1="Quick answers." line2="Common questions." />
           </div>
           <div ref={answersRef} data-reveal-scope className="mt-9">
-            <Faq items={FAQS} revealAfter={300} />
+            <Faq items={CONTACT_FAQS} revealAfter={300} />
           </div>
         </section>
       </LightBody>

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { SiteFooter } from '../components/Footer'
 import { CtaBand, LightBody, PageHero, SectionTitle, Tags } from '../components/Section'
 import { type IconName } from '../components/Icon'
-import { CountUp } from '../components/CountUp'
 import { MiniWindow } from '../components/MiniWindow'
 import { useReveal } from '../lib/useReveal'
 
@@ -64,7 +63,7 @@ function ProjectCard({ p, wait }: { p: Project; wait: number }) {
           to="/contact"
           className="mt-auto self-start pt-2 text-sm font-semibold [--wipe-radius:0px]"
         >
-          View case study →
+          Start a similar project →
         </Link>
       </div>
     </div>
@@ -107,7 +106,7 @@ export default function Portfolio() {
       <LightBody>
         <section ref={workRef} id="work" className="wrap scroll-mt-6 pb-[calc(110*var(--u))]">
           <div data-reveal="pop">
-            <SectionTitle eyebrow="01 — Selected work" line1="Nine projects." line2="Built to perform." />
+            <SectionTitle eyebrow="01 — Selected work" line1="Some of our work." line2="Built to perform." />
           </div>
           {filter !== 'All' && (
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -124,7 +123,6 @@ export default function Portfolio() {
               <ProjectCard key={p.name} p={p} wait={(i % 3) * 120} />
             ))}
           </div>
-          <p className="mono mt-5 text-[10px] text-muted">[Replace previews with real project screenshots]</p>
         </section>
 
         <section ref={caseRef} id="case-study" className="wrap pb-[calc(110*var(--u))]">
@@ -148,11 +146,7 @@ export default function Portfolio() {
               </div>
               <div>
                 <div data-reveal="pop" data-delay="700" className="mono text-brand-4">The result</div>
-                {/* SAMPLE NUMBER: replace with the real, measured result before launch */}
-                <div data-reveal="fade" data-delay="780" className="ant gt mt-2 text-[56px]">
-                  <CountUp value="60%" delay={800} />
-                </div>
-                <p data-reveal="pop" data-delay="900" className="mt-1.5 text-[15px] text-dim">[Result metric — e.g. faster replies, more repeat orders]</p>
+                <div data-reveal="fade" data-delay="780" className="ant mt-3 text-[28px]">Every order and customer in one place, with no follow-up forgotten.</div>
               </div>
             </div>
             <div className="relative mt-[30px]">

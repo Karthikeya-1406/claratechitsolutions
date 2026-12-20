@@ -8,12 +8,12 @@ Items marked 📨 are things to send to Claude so the website can be updated.
 ## 1. Fill in the website content (before launch)
 
 - [ ] 📨 Replace the placeholders still on the site:
-  - [ ] Reply time: "We reply within **[X] hours**" (Solutions, Contact and the call-to-action bands)
-  - [ ] Stats on Home: **[150+]** and other `[ ]` numbers
+  - [x] Reply time: "We reply within 24 hours" (Solutions, Contact and the call-to-action bands)
+  - [x] Stats on Home
   - [x] Founder name on the About page
-  - [ ] Testimonials on Home (real client names and quotes, with their permission)
-  - [ ] FAQ answers on Home and Contact (currently `[Answer]`)
-  - [ ] Case study result on Portfolio (**[X%]**)
+  - [ ] Testimonials on Home (hidden until added to `TESTIMONIALS` in `src/pages/Home.tsx`; real client names and quotes, with their permission)
+  - [x] FAQ answers on Home and Contact
+  - [ ] Case study result on Portfolio: add a real, measured number
 - [ ] Review the text of the 14 service and industry pages (`src/data/landing.ts`). Remove anything you don't actually offer.
 - [ ] Review and edit the 6 articles (`src/data/articles.ts`).
 - [ ] 📨 Author names and short bios (for example founder and tech lead) for articles. This builds Google's trust.
