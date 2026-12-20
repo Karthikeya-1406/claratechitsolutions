@@ -25,6 +25,28 @@ function FooterLinks() {
   )
 }
 
+/** Small, quiet "back to top" button in the footer's top right corner. */
+function BackToTop() {
+  const toTop = () =>
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+  return (
+    <button
+      type="button"
+      onClick={toTop}
+      aria-label="Back to top"
+      title="Back to top"
+      className="absolute top-5 right-5 flex size-10 cursor-pointer items-center justify-center rounded-full border border-[rgba(156,194,255,.3)] bg-white/5 text-haze transition-colors hover:border-[rgba(156,194,255,.6)] hover:bg-white/10 hover:text-white sm:top-7 sm:right-8"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 19V5M6 11l6-6 6 6" />
+      </svg>
+    </button>
+  )
+}
+
 /** Centered footer used on the home page. */
 export function HomeFooter() {
   const ref = useReveal<HTMLElement>('[data-reveal]')
@@ -57,6 +79,7 @@ export function HomeFooter() {
           <span className="mono text-[10px] text-faint">© 2026 Claratech IT Solutions PVT LTD</span>
         </div>
       </div>
+      <BackToTop />
     </footer>
   )
 }
@@ -104,6 +127,7 @@ export function SiteFooter() {
           <span className="mono text-[10px] text-faint">Privacy Policy · Terms &amp; Conditions</span>
         </div>
       </div>
+      <BackToTop />
     </footer>
   )
 }

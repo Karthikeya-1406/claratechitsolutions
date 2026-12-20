@@ -37,6 +37,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 72px; /* keeps #anchors clear of the fixed navbar */
   }
   body {
     margin: 0;
@@ -141,24 +142,19 @@
     box-shadow: 0 10px 30px rgba(13, 17, 23, 0.05);
   }
 
-  /* Seamless looping background video (see components/LoopVideo.tsx).
-     The 0.25s transition must equal FADE in LoopVideo.tsx. */
-  .loop-vid {
+  /* Seamless looping background video (see components/LoopVideo.tsx): the poster and canvas
+     are what you see; the videos only supply frames and stay invisible. */
+  .loop-vid,
+  .loop-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    max-width: none;
     object-fit: cover;
+  }
+  .loop-vid {
     opacity: 0;
-    z-index: 0;
-    transition: opacity 0.25s linear;
-  }
-  .loop-vid.active {
-    opacity: 1;
-    z-index: 2;
-  }
-  .loop-vid.under {
-    z-index: 1;
   }
 
   /* Hero intro (see components/Typewriter.tsx): the headline types out, then .pop items
@@ -339,6 +335,179 @@
     0% { opacity: 0; scale: 0; }
     35% { opacity: 1; }
     100% { opacity: 1; scale: 1; }
+  }
+
+  /* Floating WhatsApp button: a green glow behind it grows and shrinks */
+  .wa-btn {
+    box-shadow: 0 8px 24px rgba(13, 17, 23, 0.3);
+  }
+  .wa-btn::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgba(37, 211, 102, 0.5);
+    filter: blur(8px);
+    animation: wa-glow 2s ease-in-out infinite alternate;
+  }
+  @keyframes wa-glow {
+    from { scale: 0.85; opacity: 0.45; }
+    to { scale: 1.3; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-btn::before {
+      animation: none;
+    }
+  }
+
+  /* Glass world map (see components/WorldMap.tsx). Map and pins must share one transition. */
+  .world-map {
+    --wm-move: 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fade-in 0.8s ease-out;
+  }
+  .wm-zoom {
+    transform-origin: 0 0;
+    transition: transform var(--wm-move);
+  }
+  .wm-depth {
+    fill: none;
+    stroke: rgba(2, 6, 20, 0.6);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    transition: transform var(--wm-move);
+  }
+  .wm-land,
+  .wm-lit {
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .wm-land {
+    fill: url(#wm-glass);
+    stroke: rgba(190, 214, 255, 0.6);
+    stroke-width: 0.8px;
+  }
+  .wm-lit {
+    fill: url(#wm-lit);
+    fill-opacity: 0.75;
+    stroke: #dce8ff;
+    stroke-width: 1px;
+    transition: fill-opacity 0.2s;
+  }
+  .wm-country {
+    cursor: pointer;
+  }
+  .wm-country:hover .wm-lit,
+  .wm-country.on .wm-lit {
+    fill-opacity: 1;
+  }
+  .wm-pin {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin: -6px;
+    border-radius: 50%;
+    background: var(--color-brand-3);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 6px rgba(47, 107, 255, 0.35), 0 0 24px #2f6bff;
+    pointer-events: none;
+    transition: left var(--wm-move), top var(--wm-move), opacity 0.3s;
+  }
+  .wm-pin.off {
+    opacity: 0;
+  }
+  @media (max-width: 639px) {
+    .wm-pin {
+      width: 8px;
+      height: 8px;
+      margin: -4px;
+      box-shadow: 0 0 0 1.5px #fff, 0 0 0 4px rgba(47, 107, 255, 0.35), 0 0 16px #2f6bff;
+    }
+  }
+  .wm-pin.hq {
+    background: #fff;
+  }
+  .wm-pin::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid #9cc2ff;
+    animation: wm-pulse 2.4s ease-out calc(var(--i) * 0.5s) infinite;
+  }
+  @keyframes wm-pulse {
+    from { scale: 1; opacity: 0.9; }
+    to { scale: 3.6; opacity: 0; }
+  }
+  /* Client logos and details card (see components/ClientMarkers.tsx). They come in as the zoom
+     settles, and can't be pointed at before that. */
+  .wm-clients {
+    animation: wm-arrive 0.35s ease-out 0.6s backwards;
+  }
+  @keyframes wm-arrive {
+    from { opacity: 0; visibility: hidden; }
+    to { opacity: 1; visibility: visible; }
+  }
+  .wm-link line {
+    stroke: #fff;
+    stroke-opacity: 0.6;
+    stroke-width: 0.75px;
+    transition: stroke-opacity 0.2s;
+  }
+  .wm-link.on line {
+    stroke-opacity: 1;
+  }
+  .wm-link circle {
+    fill: #fff;
+  }
+  .wm-client {
+    position: absolute;
+    cursor: pointer;
+    pointer-events: auto;
+    filter: drop-shadow(0 3px 6px rgba(7, 11, 22, 0.55));
+    transition: scale 0.2s, filter 0.2s;
+  }
+  .wm-client:hover,
+  .wm-client:focus-visible,
+  .wm-client.on {
+    z-index: 1;
+    scale: 1.14;
+    filter: drop-shadow(0 0 9px var(--color-brand-4));
+  }
+  .wm-client:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  .wm-card {
+    z-index: 2;
+    animation: wm-card-out 0.2s ease-in forwards;
+  }
+  .wm-card.open {
+    pointer-events: auto;
+    animation: wm-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes wm-card-in {
+    from { opacity: 0; scale: 0.25; }
+  }
+  @keyframes wm-card-out {
+    to { opacity: 0; scale: 0.6; visibility: hidden; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wm-clients,
+    .wm-card.open {
+      animation: none;
+    }
+    .wm-card {
+      animation-duration: 1ms;
+    }
+    .world-map,
+    .wm-pin::after {
+      animation: none;
+    }
+    .world-map {
+      --wm-move: 0s;
+    }
   }
 
   /* Section backgrounds */
